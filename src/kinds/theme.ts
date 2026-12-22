@@ -1480,6 +1480,16 @@ export const THEME_ISLANDS: ThemeIslandSpec[] = [
       "dans une vue — sa place naturelle est le pied de page ou la politique de cookies.",
     params: [],
   },
+  {
+    // 0.38.0. Le thème choisit la place, jamais le texte ni la présence : c'est la licence de
+    // l'instance qui décide si la mention s'affiche (gratuite : oui ; payante : rien n'est rendu).
+    // Un thème qui ne la pose pas n'y échappe pas : le portail la rend alors sous le pied de page.
+    name: "powered-by",
+    description:
+      "Mention « propulsé par opbs », affichée sous licence gratuite et rendue vide sous licence " +
+      "payante. À placer dans le pied de page ; à défaut, le portail l'ajoute sous celui-ci.",
+    params: [],
+  },
 
   // ---------------------------------------------------------------------------
   // Espace client. Tous marqués `area: "account"` : ils s'adressent à un client connecté et

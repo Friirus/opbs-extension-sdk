@@ -345,6 +345,17 @@ d'îlot invalide est refusé à la saisie côté panel, et n'aurait de toute fa�
 `missingRequiredIslands` n'est pas assoupli — un nom calculé ne prouve pas qu'un îlot obligatoire
 est en place.
 
+### Îlot `powered-by` (0.38.0)
+
+Additif, plancher inchangé. `THEME_ISLANDS` gagne `powered-by`, sans paramètre : la mention
+« propulsé par opbs » qu'affiche une instance sous licence gratuite. L'îlot ne rend rien sous
+licence payante, et un thème ne peut ni forcer ni retirer son affichage : la décision vient de
+l'instance, transmise en `islandProps` côté serveur. Un thème qui ne le place pas n'a rien à
+changer — le portail rend la mention sous son pied de page, comme pour les liens légaux. Un thème
+qui le place déclare `^0.38.0` : un noyau antérieur refuse alors le thème au chargement au lieu
+de laisser l'emplacement vide. Levée du
+moratoire du 2026-12-20 (voir `ROADMAP.md`), condition de sortie « licence et seuil gratuit ».
+
 ### L'accueil reçoit l'état des services et les tarifs des domaines (0.37.0)
 
 Levée nommée du moratoire du 2026-08-28, demandée par l'utilisateur (voir `ROADMAP.md`). Additif

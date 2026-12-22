@@ -419,6 +419,9 @@ const THEME_FOOTER = `{% comment %}
     <span data-island="cookie-preferences"></span>
   </nav>
   {% endif %}
+  {% comment %} Mention « propulsé par opbs » : le noyau décide si elle s'affiche (licence de
+    l'instance), le thème seulement où. Sans cet îlot, le portail l'ajoute sous ce pied. {% endcomment %}
+  <span data-island="powered-by"></span>
 </footer>
 `;
 

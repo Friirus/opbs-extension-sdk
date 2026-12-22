@@ -868,13 +868,23 @@ soumission et leur redirection compilées. Vous placez le champ de mot de passe,
 pas, et vous ne recevez pas le jeton qui accompagne un lien de réinitialisation.
 
 **Vitrine** (`THEME_ISLANDS`) : `order-button` (`data-product`), `bundle-order-button`
-(`data-bundle`), `cart`, `domain-search`, `language-switcher`, `cookie-preferences`. Les quatre
-derniers ne prennent aucun paramètre, et les deux derniers s'utilisent aussi dans l'enveloppe.
+(`data-bundle`), `cart`, `domain-search`, `language-switcher`, `cookie-preferences`,
+`powered-by`. Les cinq derniers ne prennent aucun paramètre, et les trois derniers s'utilisent
+aussi dans l'enveloppe.
 
 `cookie-preferences` rouvre le choix de consentement aux traceurs. **Placez-le dans votre pied de
 page**, à côté de `legalLinks` : le portail rend le sien tant qu'aucun thème ne fournit
 `partials/footer.liquid`, et l'oublier retire au visiteur son seul moyen de revenir sur sa réponse.
 Un consentement qu'on ne peut pas retirer n'en est pas un.
+
+`powered-by` (0.38.0) place la mention « propulsé par opbs ». Vous choisissez sa place, pas sa
+présence ni son texte : l'instance l'affiche sous licence gratuite et ne rend rien sous licence
+payante. Si votre enveloppe ne la pose pas, le portail l'ajoute sous votre pied de page, sur la
+vitrine, l'espace client et les pages de connexion. La masquer en CSS sous licence gratuite est
+une violation du contrat de licence de l'instance, pas une option de thème. Un thème qui pose
+l'îlot déclare `"host": "^0.38.0"` : un noyau plus ancien ne le connaît pas et refuse le thème au
+chargement plutôt que de rendre un emplacement vide. L'îlot n'a sa place que dans l'en-tête ou le
+pied : une page créée au panel le refuse. Exemple : le pied de `theme-argile` 2.5.0.
 
 **Espace client** : `logout` · `invoice-pay` (`data-invoice`) · `service-actions`,
 `service-credentials`, `service-reinstall`, `service-snapshots`, `service-backups`,

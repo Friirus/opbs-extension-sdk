@@ -20,6 +20,16 @@ n'éteint aucun module existant. C'est délibéré tant que la surface n'est pas
 > module qui déclare `^0.1.0` cesse donc de se charger à partir de cette version — c'est l'effet
 > recherché, il a été écrit contre un contrat qui n'existe plus.
 
+## 0.38.0 — 2026-12-21
+
+Additif, plancher inchangé (`0.16.0`). `THEME_ISLANDS` gagne `powered-by`, sans paramètre : la
+mention « propulsé par opbs » que le portail affiche sous licence gratuite de l'instance, et qu'il
+rend vide sous licence payante. Un thème qui ne la place pas n'a rien à changer — le portail
+l'ajoute alors lui-même sous le pied de page, comme il le fait déjà pour ses liens légaux. Un thème
+qui veut choisir sa place pose `<span data-island="powered-by"></span>` dans
+`partials/footer.liquid` et déclare `^0.38.0`, pour qu'un noyau plus ancien le refuse au lieu de
+laisser un marqueur muet. Le générateur (`create-extension theme`) la pose dans son pied.
+
 ## 0.37.0 — 2026-10-05
 
 Additif à une exception annoncée (`/register` dans `nav` quand l'inscription publique est ouverte,
