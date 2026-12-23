@@ -961,9 +961,10 @@ export type PaymentPurpose = "invoice" | "order";
 export interface CheckoutRequest {
     purpose: PaymentPurpose;
     /**
-     * Identifiant local de ce qui est payé (facture ou produit commandé). La passerelle le
-     * transporte sans l'interpréter et le restitue dans l'événement : c'est ce qui permet au noyau
-     * de retrouver la facture sans que la passerelle connaisse son schéma.
+     * Identifiant local de ce qui est payé : une facture, ou une commande en attente de paiement. La
+     * passerelle le transporte sans l'interpréter et le restitue dans l'événement, avec `purpose` :
+     * c'est ce qui permet au noyau de retrouver l'une ou l'autre sans que la passerelle connaisse son
+     * schéma.
      */
     reference: string;
     /**

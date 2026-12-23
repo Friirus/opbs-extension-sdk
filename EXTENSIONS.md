@@ -53,9 +53,20 @@ son portail. L'enregistrement n'est pas rendu par l'appel mais notifié ensuite 
 `method.stored` (dans `verifyWebhook`), avec `reference` = l'identifiant client transporté à
 l'aller : au retour du client, le prestataire n'a pas toujours fini de valider la carte.
 
-`CheckoutRequest.metadata` revient tel quel dans `payment.succeeded` : si votre prestataire ne le rend
-pas, rangez-le avec la référence. Le noyau y lit `amountCents`, le montant demandé à l'ouverture du
-paiement : sans lui, il enregistre le reste dû du moment, qui a pu changer entre-temps.
+Votre module doit rendre `CheckoutRequest.purpose` et `CheckoutRequest.reference` tels quels dans
+`payment.succeeded` : c'est tout ce que le noyau utilise pour retrouver la commande à livrer ou la
+facture à solder. Une commande rendue avec `purpose: "invoice"` est encaissée et jamais livrée.
+
+Rendez aussi `CheckoutRequest.metadata`. Le noyau y lit `amountCents`, le montant demandé à
+l'ouverture du paiement : sans lui, une facture est réglée à hauteur du reste dû du moment, qui a pu
+changer entre-temps, et un second paiement de la même commande n'est que signalé au journal au lieu
+d'aller au solde du client. Si votre prestataire ne rend pas les métadonnées, rangez-les avec la
+référence, et gardez-les après la première notification : un prestataire la rejoue.
+
+N'annoncez `payment.succeeded` qu'une fois l'argent acquis : le noyau livre aussitôt. Et ne rendez
+`ignored` que pour ce qui ne vous concerne pas. Une erreur passagère (prestataire injoignable au
+moment de relire le paiement) doit lever : la notification est alors refusée, et le prestataire la
+rejoue.
 
 `verifyWebhook` reçoit `WebhookRequest.rawBody`, typé `Buffer` (corps brut, avant tout parsing —
 requis pour vérifier une signature HMAC). Sous `// @ts-check`, ce type n'existe que si `@types/node`
