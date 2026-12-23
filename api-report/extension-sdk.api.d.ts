@@ -2742,6 +2742,12 @@ export interface ThemeInvoiceSummary {
     id: string;
     href: string;
     totalFormatted: string;
+    /**
+     * Reste à payer, absent quand il vaut le total ou que rien n'est dû (0.39.0). Une facture réduite
+     * par un avoir ou réglée en partie garde son `totalFormatted` : c'est ce montant-ci qui sera
+     * demandé.
+     */
+    remainingFormatted?: string;
     dueDateFormatted: string;
     status: string;
     /** Facture reprise d'un ancien outil à la migration : jamais émise par cette instance. */
@@ -2765,6 +2771,8 @@ export interface ThemeDashboardView extends ThemeViewContext {
         id: string;
         href: string;
         totalFormatted: string;
+        /** Voir `ThemeInvoiceSummary.remainingFormatted`. */
+        remainingFormatted?: string;
         status: string;
     }[];
 }
@@ -2843,6 +2851,18 @@ export interface ThemeInvoiceView extends ThemeViewContext {
         payable: boolean;
         dueDateFormatted: string;
         totalFormatted: string;
+        /** Déjà réglé. Absent quand aucun avoir ni règlement partiel ne sépare le total du dû (0.39.0). */
+        paidFormatted?: string;
+        /** Avoirs émis sur cette facture, chacun avec son PDF. Vide dans le cas courant (0.39.0). */
+        creditNotes: {
+            label: string;
+            amountFormatted: string;
+            pdfHref: string;
+        }[];
+        /** Part de `paidFormatted` qu'un avoir a remise sur le solde du client (0.39.0). */
+        returnedFormatted?: string;
+        /** Voir `ThemeInvoiceSummary.remainingFormatted`. */
+        remainingFormatted?: string;
         pdfHref: string;
         items: {
             description: string;
@@ -4549,7 +4569,7 @@ export declare function createTestHost(options?: TestHostOptions): TestHostConte
  * jalons franchis, et `public-surface.spec.ts` échoue désormais si la surface change sans que
  * cette ligne suive.
  */
-export declare const HOST_CONTRACT_VERSION = "0.38.0";
+export declare const HOST_CONTRACT_VERSION = "0.39.0";
 /**
  * Plus ancienne version du contrat encore compatible avec ce noyau.
  *
@@ -4572,6 +4592,8 @@ export declare const HOST_CONTRACT_VERSION = "0.38.0";
  * deux clés de plus dans le contexte de la vue `home` (`statusSummary`, `tldPrices`), qu'un
  * gabarit qui ne les lit pas ignore, et `/register` dans `nav` quand l'inscription publique est
  * ouverte, qui ajoute un lien au rendu de tout thème sans l'empêcher de se charger. La 0.38.0 est
- * purement additive : un îlot de plus, `powered-by`, qu'un thème n'est pas tenu de placer.
+ * purement additive : un îlot de plus, `powered-by`, qu'un thème n'est pas tenu de placer. La 0.39.0
+ * l'est aussi : reste à payer, déjà réglé et avoirs dans les vues de facturation, qu'un gabarit qui
+ * ne les lit pas ignore.
  */
 export declare const HOST_CONTRACT_COMPATIBLE_SINCE = "0.16.0";

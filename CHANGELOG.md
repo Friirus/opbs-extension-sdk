@@ -20,6 +20,17 @@ n'éteint aucun module existant. C'est délibéré tant que la surface n'est pas
 > module qui déclare `^0.1.0` cesse donc de se charger à partir de cette version — c'est l'effet
 > recherché, il a été écrit contre un contrat qui n'existe plus.
 
+## 0.39.0 — 2026-12-22
+
+Additif, plancher inchangé (`0.16.0`). Une facture peut être réduite par un avoir ou réglée en
+partie : les vues de facturation disent ce qui reste à payer. `remainingFormatted` (facultatif)
+rejoint `invoices[]`, `recentInvoices[]` du tableau de bord et `invoice` ; il est absent quand il
+vaut le total ou que rien n'est dû, donc `{% if invoice.remainingFormatted %}` suffit. `invoice`
+gagne aussi `paidFormatted` (facultatif), `creditNotes` (`label`, `amountFormatted`, `pdfHref`),
+les avoirs émis sur la facture, et `returnedFormatted` (facultatif), la part du règlement qu'un avoir
+a remise sur le solde du client. `payable` suit désormais le reste dû : il est faux sur une facture
+contestée déjà payée. Un thème qui ignore ces clés se charge et se rend comme avant.
+
 ## 0.38.0 — 2026-12-21
 
 Additif, plancher inchangé (`0.16.0`). `THEME_ISLANDS` gagne `powered-by`, sans paramètre : la

@@ -999,6 +999,12 @@ export interface ThemeInvoiceSummary {
   id: string;
   href: string;
   totalFormatted: string;
+  /**
+   * Reste à payer, absent quand il vaut le total ou que rien n'est dû (0.39.0). Une facture réduite
+   * par un avoir ou réglée en partie garde son `totalFormatted` : c'est ce montant-ci qui sera
+   * demandé.
+   */
+  remainingFormatted?: string;
   dueDateFormatted: string;
   status: string;
   /** Facture reprise d'un ancien outil à la migration : jamais émise par cette instance. */
@@ -1011,7 +1017,14 @@ export interface ThemeDashboardView extends ThemeViewContext {
   view: "dashboard";
   counters: { services: number; unpaidInvoices: number };
   recentServices: { id: string; href: string; name: string; status: string }[];
-  recentInvoices: { id: string; href: string; totalFormatted: string; status: string }[];
+  recentInvoices: {
+    id: string;
+    href: string;
+    totalFormatted: string;
+    /** Voir `ThemeInvoiceSummary.remainingFormatted`. */
+    remainingFormatted?: string;
+    status: string;
+  }[];
 }
 
 export interface ThemeServicesView extends ThemeViewContext {
@@ -1084,6 +1097,14 @@ export interface ThemeInvoiceView extends ThemeViewContext {
     payable: boolean;
     dueDateFormatted: string;
     totalFormatted: string;
+    /** Déjà réglé. Absent quand aucun avoir ni règlement partiel ne sépare le total du dû (0.39.0). */
+    paidFormatted?: string;
+    /** Avoirs émis sur cette facture, chacun avec son PDF. Vide dans le cas courant (0.39.0). */
+    creditNotes: { label: string; amountFormatted: string; pdfHref: string }[];
+    /** Part de `paidFormatted` qu'un avoir a remise sur le solde du client (0.39.0). */
+    returnedFormatted?: string;
+    /** Voir `ThemeInvoiceSummary.remainingFormatted`. */
+    remainingFormatted?: string;
     pdfHref: string;
     items: { description: string; quantity: number; amountFormatted: string }[];
   };

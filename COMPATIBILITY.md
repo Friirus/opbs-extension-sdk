@@ -345,6 +345,15 @@ d'îlot invalide est refusé à la saisie côté panel, et n'aurait de toute fa�
 `missingRequiredIslands` n'est pas assoupli — un nom calculé ne prouve pas qu'un îlot obligatoire
 est en place.
 
+### Reste à payer et avoirs dans les vues de facturation (0.39.0)
+
+Additif, plancher inchangé. `invoices[]`, `recentInvoices[]` et `invoice` gagnent
+`remainingFormatted`, absent quand il vaut le total ou que rien n'est dû ; `invoice` gagne
+`paidFormatted`, `returnedFormatted` (facultatifs) et `creditNotes`. Un thème qui affiche `totalFormatted` à côté de
+`invoice-pay` sans lire `remainingFormatted` annonce un montant plus haut que celui qui sera
+demandé sur une facture réduite par un avoir : il se charge, mais gagne à le lire. Aucune raison de
+relever `engines.host` pour ces clés, un noyau antérieur les laisse absentes.
+
 ### Îlot `powered-by` (0.38.0)
 
 Additif, plancher inchangé. `THEME_ISLANDS` gagne `powered-by`, sans paramètre : la mention

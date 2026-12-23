@@ -53,6 +53,10 @@ son portail. L'enregistrement n'est pas rendu par l'appel mais notifié ensuite 
 `method.stored` (dans `verifyWebhook`), avec `reference` = l'identifiant client transporté à
 l'aller : au retour du client, le prestataire n'a pas toujours fini de valider la carte.
 
+`CheckoutRequest.metadata` revient tel quel dans `payment.succeeded` : si votre prestataire ne le rend
+pas, rangez-le avec la référence. Le noyau y lit `amountCents`, le montant demandé à l'ouverture du
+paiement : sans lui, il enregistre le reste dû du moment, qui a pu changer entre-temps.
+
 `verifyWebhook` reçoit `WebhookRequest.rawBody`, typé `Buffer` (corps brut, avant tout parsing —
 requis pour vérifier une signature HMAC). Sous `// @ts-check`, ce type n'existe que si `@types/node`
 est résolu par votre éditeur — la même dépendance de développement que celle de `@opbs/extension-sdk`
@@ -674,12 +678,12 @@ Pour vous, rien ne change : mêmes gabarits, même repli vue par vue, mêmes îl
 
 | Vue | Reçoit | Îlots obligatoires |
 |---|---|---|
-| `dashboard` | `counters`, `recentServices`, `recentInvoices` | — |
+| `dashboard` | `counters`, `recentServices`, `recentInvoices` (avec `remainingFormatted?`) | — |
 | `services` | `services`, `pagination` | — |
 | `service` | `service`, `capabilities` | `service-actions`, `service-credentials`, `service-reinstall`, `service-snapshots`, `service-backups`, `service-reverse-dns`, `service-plan-change`, `service-addons`, `service-monitoring`, `service-early-renewal`, `service-cancellation` |
 | `service-console` | `service` | `service-console` |
-| `invoices` | `invoices`, `creditBalances`, `pagination` | — |
-| `invoice` | `invoice` (avec `items`) | `invoice-pay` |
+| `invoices` | `invoices` (avec `remainingFormatted?`), `creditBalances`, `pagination` | — |
+| `invoice` | `invoice` (avec `items`, `creditNotes` : `label`, `amountFormatted`, `pdfHref`, `paidFormatted?`, `returnedFormatted?`, `remainingFormatted?`) | `invoice-pay` |
 | `tickets` | `tickets`, `newTicketHref`, `pagination` | — |
 | `ticket` | `ticket` (avec `messages`, `satisfaction`) | `ticket-reply`, `ticket-satisfaction` |
 | `ticket-new` | `departments`, `ticketsHref` | `ticket-new-form` |
