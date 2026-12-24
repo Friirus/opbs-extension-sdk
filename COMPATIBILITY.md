@@ -344,6 +344,22 @@ d'îlot invalide est refusé à la saisie côté panel, et n'aurait de toute fa�
 `missingRequiredIslands` n'est pas assoupli — un nom calculé ne prouve pas qu'un îlot obligatoire
 est en place.
 
+### Contrôles avant paiement (0.42.0)
+
+Additif, plancher inchangé. Dans le genre `payment` : `received` sur `payment.succeeded`, `purpose` et
+`reference` sur `payment.failed`, les événements `payment.approved` et `payment.pending`, les méthodes
+facultatives `capturePayment` et `cancelCheckout`, et `checkoutRef` dans la réponse de `createCheckout`.
+Dans `CORE_EVENTS` : `order.not_delivered`.
+
+Un module écrit avant se charge et encaisse comme avant. Relevez `engines.host` à `^0.42.0` si
+`verifyWebhook` rend `payment.approved` ou `payment.pending` : un noyau antérieur les prendrait pour un
+paiement reçu, et livrerait sans argent. Pour le reste, inutile : un noyau antérieur ignore les champs et
+n'appelle pas les méthodes.
+
+Un changement pour un module `payment` existant : si `received` est rempli, une commande payée en partie
+n'est plus livrée. Et un type d'événement que le noyau ne connaît pas est refusé, au lieu d'être pris pour
+un paiement reçu.
+
 ### Moyens de paiement relus chez le prestataire (0.41.0)
 
 Additif, plancher inchangé. `describeStoredMethod(ctx, methodRef, customerRef?)` et

@@ -174,7 +174,9 @@ module.exports = {
 
   // TODO : n'implémentez que ce qu'une capacité ci-dessus autorise.
   // async chargeOffSession(ctx, request) { ... }, // exige capabilities.offSession
-  // async verifyWebhook(ctx, request) { ... },    // exige capabilities.webhook
+  // async verifyWebhook(ctx, request) { ... },    // exige capabilities.webhook ; joignez \`received\`,
+  //                                               // la somme vraiment encaissée, à payment.succeeded
+  // async capturePayment(ctx, approvalRef) { ... }, // obligatoire si verifyWebhook rend payment.approved
   // async refund(ctx, request) { ... },           // exige capabilities.refund
 };
 `;

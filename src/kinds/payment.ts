@@ -104,6 +104,8 @@ export type CheckoutOutcome =
       url: string;
       /** Référence de la transaction chez le prestataire, quand elle existe déjà. */
       gatewayRef?: string;
+      /** Référence de la page elle-même, rendue à `cancelCheckout` pour la fermer. */
+      checkoutRef?: string;
       /** Référence client créée à cette occasion, à mémoriser pour les prélèvements suivants. */
       gatewayCustomerRef?: string;
     }
@@ -211,6 +213,42 @@ export type GatewayEvent =
       gatewayCustomerRef?: string | null;
       gatewayMethodRef?: string | null;
       metadata: Record<string, string>;
+      /**
+       * Ce que le prestataire dit avoir encaissé, frais du client exclus, en centièmes d'unité comme
+       * `CheckoutRequest.amountCents`, quelle que soit la devise. Le noyau le compare à ce qui
+       * était demandé : une commande payée en partie, ou dans une autre devise, n'est pas livrée.
+       * Absent, le montant demandé est tenu pour reçu.
+       */
+      received?: { amountCents: number; currency: string };
+    }
+  /**
+   * Le client a donné son accord, rien n'est encore débité. Le noyau vérifie que la commande ou la
+   * facture attend toujours cet argent, puis appelle `capturePayment` ; sinon, il n'encaisse pas.
+   *
+   * Pour les prestataires qui séparent l'accord de l'encaissement. Encaisser dans `verifyWebhook` et
+   * rendre `payment.succeeded` reste permis, mais débite aussi une commande annulée entre-temps.
+   */
+  | {
+      type: "payment.approved";
+      purpose: PaymentPurpose;
+      reference: string;
+      /** Ce que `capturePayment` recevra. */
+      approvalRef: string;
+      /** Heure de l'accord : une notification en retard ne périme pas une commande acceptée à temps. */
+      approvedAt?: Date;
+      metadata: Record<string, string>;
+    }
+  /**
+   * Le client a payé, l'argent n'arrivera que dans plusieurs jours (prélèvement SEPA). Une facture n'est
+   * plus relancée en attendant, une commande n'est livrée qu'à `payment.succeeded`. `payment.failed`,
+   * sous la même `gatewayRef`, dit que l'argent ne viendra pas.
+   */
+  | {
+      type: "payment.pending";
+      purpose: PaymentPurpose;
+      reference: string;
+      gatewayRef: string;
+      metadata: Record<string, string>;
     }
   | { type: "payment.disputed"; gatewayRef: string }
   /**
@@ -220,8 +258,11 @@ export type GatewayEvent =
    * Distinct de `payment.disputed`, qui suppose un règlement déjà validé (facture `PAID`) et
    * contesté après coup. Ici, la facture n'a jamais quitté son état `SENT`/`OVERDUE` — seul le
    * `Payment` en attente doit être débloqué pour que le cycle de relance reprenne son cours normal.
+   *
+   * `purpose` et `reference`, tels que `CheckoutRequest` les donnait : pour une commande, c'est par eux
+   * que le noyau prévient le client.
    */
-  | { type: "payment.failed"; gatewayRef: string }
+  | { type: "payment.failed"; gatewayRef: string; purpose?: PaymentPurpose; reference?: string }
   /**
    * Un moyen de paiement vient d'être enregistré, sans qu'un centime ait changé de main.
    *
@@ -319,6 +360,22 @@ export interface PaymentGatewayDescriptor<
   /** Libellé du bouton présenté au client, ex. « Payer par carte ». */
   checkoutLabel: string;
   createCheckout(ctx: HostContext, request: CheckoutRequest): Promise<CheckoutOutcome>;
+  /**
+   * Ferme une page de paiement encore ouverte, désignée par le `checkoutRef` que `createCheckout` a
+   * rendu : le client annule sa commande, ou en ouvre une autre page.
+   *
+   * `closed` : elle ne peut plus être payée, y compris si elle était déjà fermée. `paid` : le client l'a
+   * déjà réglée, une notification va le dire ; le noyau refuse alors d'annuler ou d'ouvrir une seconde
+   * page. Levez si vous n'en savez rien ou si elle reste payable : le noyau le note, continue, et livre
+   * la commande si elle est payée.
+   */
+  cancelCheckout?(ctx: HostContext, checkoutRef: string): Promise<"closed" | "paid">;
+  /**
+   * Encaisse un paiement annoncé par `payment.approved`, et rend ce qu'il en est :
+   * `payment.succeeded`, ou `ignored` si l'argent n'est pas encore là et qu'une autre notification
+   * l'annoncera.
+   */
+  capturePayment?(ctx: HostContext, approvalRef: string): Promise<GatewayEvent>;
   chargeOffSession?(ctx: HostContext, request: ChargeRequest): Promise<ChargeOutcome>;
   /**
    * Ouvre une saisie de moyen de paiement sans encaissement.

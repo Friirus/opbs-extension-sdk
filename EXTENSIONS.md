@@ -73,8 +73,33 @@ référence, et gardez-les après la première notification : un prestataire la 
 
 Une commande ne retient son prix, son code promo et son stock que jusqu'à `CheckoutRequest.expiresAt`.
 Si votre prestataire sait fermer une page de paiement, donnez-lui cette date, ramenée dans les limites
-qu'il accepte. Le champ est absent pour une facture, qui reste payable. Une commande payée trop tard
-est livrée quand même.
+qu'il accepte. Le champ est absent pour une facture, qui reste payable. Une commande dont l'argent est
+arrivé trop tard est livrée quand même : c'est avant l'encaissement qu'on peut encore refuser.
+
+Depuis 0.42.0, un module peut aider le noyau à vérifier un paiement. Tout est facultatif :
+
+- **La somme reçue.** `payment.succeeded` porte `received: { amountCents, currency }`, ce que le
+  prestataire dit avoir encaissé, frais ajoutés au client exclus. `amountCents` se compte comme dans
+  `CheckoutRequest`, en centièmes d'unité quelle que soit la devise : 500 yens font `50000`. Le noyau la compare au prix : une
+  commande payée en partie, ou dans une autre devise, n'est pas livrée et la somme va au solde du client.
+  Sans ce champ, le montant demandé est tenu pour reçu. Ne le remplissez pas avec `metadata.amountCents` :
+  la comparaison ne vérifierait plus rien.
+- **L'accord avant l'encaissement.** Si votre prestataire sépare les deux (autorisation puis capture),
+  `verifyWebhook` rend `payment.approved` avec `approvalRef`, et `approvedAt` s'il date l'accord. Le noyau
+  vérifie que la commande n'est ni annulée ni expirée et que son code promo vaut toujours, puis appelle
+  `capturePayment(ctx, approvalRef)`, alors obligatoire, qui rend `payment.succeeded`, ou `ignored` si l'argent n'est pas
+  encore là. En cas de refus il n'appelle rien : le client n'est pas débité, et un e-mail le lui dit. Un
+  noyau antérieur prendrait cet événement pour un paiement reçu et livrerait sans argent : déclarez
+  `engines.host: "^0.42.0"`.
+- **L'argent qui met des jours à arriver** (prélèvement SEPA). Rendez `payment.pending`, puis
+  `payment.succeeded` ou `payment.failed` sous la même `gatewayRef`. D'ici là, une facture n'est plus
+  relancée et une commande n'est pas livrée. Joignez `purpose` et `reference` à `payment.failed` : c'est
+  par eux que le client d'une commande apprend l'échec. Même `engines.host`.
+- **Fermer une page encore ouverte.** `createCheckout` rend `checkoutRef`, et `cancelCheckout(ctx,
+  checkoutRef)` ferme cette page quand le client annule sa commande ou la reprend. Rendez `"closed"` si
+  elle ne peut plus être payée, y compris si elle était déjà fermée, et `"paid"` si le client vient de la
+  régler : le noyau refuse alors l'annulation. Levez si vous n'en savez rien ou si elle reste payable. Le
+  noyau attend quatre secondes, puis continue : ce qui est payé malgré tout est livré.
 
 N'annoncez `payment.succeeded` qu'une fois l'argent acquis : le noyau livre aussitôt. Et ne rendez
 `ignored` que pour ce qui ne vous concerne pas. Une erreur passagère (prestataire injoignable au
@@ -364,7 +389,8 @@ réparer un symptôme que l'hébergeur n'a pas encore vu ; cette décision lui r
 `billing.oss_threshold.warning`, `domain.registered`, `domain.renewal.failed`,
 `domain.expiring`, `domain.transfer.completed`, `service.monitor.down`, `service.monitor.up`,
 `dns.zone.created`, `dns.zone.deleted`, `dns.zone.error`, `customer.registered`,
-`referral.commission.earned`, `invoice.refunded`, `provisioning.approval.requested`. C'est la même liste dont se sert un point de terminaison webhook
+`referral.commission.earned`, `invoice.refunded`, `provisioning.approval.requested`,
+`order.not_delivered`. C'est la même liste dont se sert un point de terminaison webhook
 sortant configuré depuis le panel — un module `notification` et un webhook s'abonnent au même
 vocabulaire.
 
@@ -385,7 +411,7 @@ async send(ctx, event) {
 }
 ```
 
-`CoreEventPayloads` (exporté par le SDK) liste la forme exacte des 22 événements canoniques —
+`CoreEventPayloads` (exporté par le SDK) liste la forme exacte des 23 événements canoniques —
 `NotificationEvent<"invoice.paid">` s'écrit directement si vous voulez ce narrowing sur une
 signature explicite plutôt que sur un `if`.
 

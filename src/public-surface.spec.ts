@@ -140,6 +140,7 @@ const CORE_EVENTS = [
   "referral.commission.earned",
   "invoice.refunded",
   "provisioning.approval.requested",
+  "order.not_delivered",
 ];
 
 const HOST_CONTEXT = ["config", "emit", "http", "locale", "logger", "storage"];

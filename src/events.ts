@@ -29,12 +29,13 @@ export const CORE_EVENTS = [
   "referral.commission.earned",
   "invoice.refunded",
   "provisioning.approval.requested",
+  "order.not_delivered",
 ] as const;
 
 export type CoreEvent = (typeof CORE_EVENTS)[number];
 
 /**
- * Forme exacte de chaque événement canonique, telle qu'émise par ses 22 points de publication
+ * Forme exacte de chaque événement canonique, telle qu'émise par ses points de publication
  * (`apps/api/src/events/events.service.ts`, `apps/worker/src/events/publish-event.ts`). Un module
  * `notification` qui déclare `send(ctx, event: NotificationEvent<"invoice.paid">)` voit alors
  * `event.payload` typé `{ invoiceId: string; totalCents: number }` plutôt que `Record<string,
@@ -117,6 +118,20 @@ export interface CoreEventPayloads {
     currency: string;
   };
   "provisioning.approval.requested": { subscriptionId: string; productId: string };
+  /**
+   * Paiement reçu pour une commande qui n'a pas été livrée, porté au solde du client. `coupon_used` : son
+   * code promo a servi ailleurs ; `amount_short` : il ne couvre pas le prix ; `currency_mismatch` : il
+   * n'est pas dans la devise de la commande.
+   */
+  "order.not_delivered": {
+    orderId: string;
+    customerId: string;
+    amountCents: number;
+    currency: string;
+    gatewayId: string;
+    gatewayRef: string;
+    cause: "coupon_used" | "amount_short" | "currency_mismatch";
+  };
 }
 
 type Assert<T extends true> = T;

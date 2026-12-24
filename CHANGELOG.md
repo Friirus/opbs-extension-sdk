@@ -20,6 +20,24 @@ n'éteint aucun module existant. C'est délibéré tant que la surface n'est pas
 > module qui déclare `^0.1.0` cesse donc de se charger à partir de cette version — c'est l'effet
 > recherché, il a été écrit contre un contrat qui n'existe plus.
 
+## 0.42.0 — 2026-12-24
+
+Additif, plancher inchangé (`0.16.0`). Un module `payment` peut dire ce qui a vraiment été encaissé, et
+laisser le noyau vérifier la commande avant que l'argent ne parte. Tout est facultatif :
+
+- `payment.succeeded` gagne `received` (`{ amountCents, currency }`) : la somme encaissée, frais du client
+  exclus. Une commande payée en partie, ou dans une autre devise, n'est pas livrée ; la somme va au solde
+  du client. Absent, le montant demandé est tenu pour reçu, comme avant.
+- `payment.approved` et `capturePayment(ctx, approvalRef)` : pour un prestataire qui sépare l'accord du
+  client de l'encaissement. Le noyau vérifie la commande ou la facture, puis demande l'encaissement.
+- `payment.pending` : le client a payé, l'argent arrivera dans plusieurs jours (prélèvement SEPA).
+  `payment.failed` gagne `purpose` et `reference`, pour prévenir le client d'une commande.
+- `cancelCheckout(ctx, checkoutRef)` et `checkoutRef` dans la réponse de `createCheckout` : fermer une page
+  de paiement encore ouverte.
+
+Nouvel événement `order.not_delivered` : un paiement reçu pour une commande qui n'a pas été livrée, avec
+sa `cause` (`coupon_used`, `amount_short`, `currency_mismatch`).
+
 ## 0.41.0 — 2026-12-24
 
 Additif, plancher inchangé (`0.16.0`). `describeStoredMethod` et `detachStoredMethod` reçoivent un
