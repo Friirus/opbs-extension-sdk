@@ -110,7 +110,6 @@ place, à la mise à jour. D'où cette liste, et le contrôle `pnpm check-mirror
 
 | Identifiant | Genre |
 |---|---|
-| `bank-transfer` | payment |
 | `classic` | theme |
 | `coinbase-commerce` | payment |
 | `cpanel` | provisioning |
@@ -209,7 +208,7 @@ Applicable depuis la publication du 2026-09-05.
 Le contrat de paiement a été écrit d'après les appels réels du noyau, puis corrigé **deux fois**
 par ses propres implémentations. C'est la démonstration de ce que vaut la période de flottement.
 
-- Le **virement bancaire** a ajouté `CheckoutRequest.displayReference`. Le contrat n'offrait qu'un
+- Le **virement bancaire** (livré jusqu'au 2026-12-24, retiré depuis) a ajouté `CheckoutRequest.displayReference`. Le contrat n'offrait qu'un
   identifiant technique, alors qu'un virement se pointe sur ce que le client recopie dans le
   libellé de sa banque — et personne ne recopie correctement vingt-cinq caractères aléatoires.
 - **PayPal** a ajouté `RefundRequest.currency`. Un prestataire refuse un remboursement libellé
@@ -220,11 +219,11 @@ par ses propres implémentations. C'est la démonstration de ce que vaut la pér
   l'événement `method.stored`. Le contrat savait décrire et détacher une carte laissée par un
   règlement, mais pas en faire enregistrer une hors de tout paiement : un client dont la carte
   expirait devait attendre une facture due pour la remplacer, c'est-à-dire attendre l'échec du
-  prélèvement qu'il cherchait à éviter. `methodSetup` est une capacité comme les autres — un module
-  de virement n'a rien à enregistrer et la déclare `false` ; le noyau n'appelle jamais
+  prélèvement qu'il cherchait à éviter. `methodSetup` est une capacité comme les autres — PayPal
+  n'enregistre rien et la déclare `false` ; le noyau n'appelle jamais
   `createMethodSetup` sans elle.
 
-Les trois passerelles livrées (virement, Stripe, PayPal) déclarent trois profils de capacités
+Ces trois premières passerelles (virement, Stripe, PayPal) déclaraient trois profils de capacités
 distincts. C'était le but : un contrat éprouvé sur trois variantes du même prestataire n'aurait
 rien prouvé.
 
