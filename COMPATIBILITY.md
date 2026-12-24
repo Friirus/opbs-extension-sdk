@@ -345,6 +345,13 @@ d'îlot invalide est refusé à la saisie côté panel, et n'aurait de toute fa�
 `missingRequiredIslands` n'est pas assoupli — un nom calculé ne prouve pas qu'un îlot obligatoire
 est en place.
 
+### Date limite d'une page de paiement (0.40.0)
+
+Additif, plancher inchangé. `CheckoutRequest.expiresAt` (`Date`, facultatif) dit à un module `payment`
+quand fermer la page de paiement d'une commande. Il est absent pour une facture. Aucune raison de
+relever `engines.host` : un noyau antérieur le laisse absent, et un module qui l'ignore encaisse comme
+avant.
+
 ### Reste à payer et avoirs dans les vues de facturation (0.39.0)
 
 Additif, plancher inchangé. `invoices[]`, `recentInvoices[]` et `invoice` gagnent

@@ -63,6 +63,11 @@ changer entre-temps, et un second paiement de la même commande n'est que signal
 d'aller au solde du client. Si votre prestataire ne rend pas les métadonnées, rangez-les avec la
 référence, et gardez-les après la première notification : un prestataire la rejoue.
 
+Une commande ne retient son prix, son code promo et son stock que jusqu'à `CheckoutRequest.expiresAt`.
+Si votre prestataire sait fermer une page de paiement, donnez-lui cette date, ramenée dans les limites
+qu'il accepte. Le champ est absent pour une facture, qui reste payable. Une commande payée trop tard
+est livrée quand même.
+
 N'annoncez `payment.succeeded` qu'une fois l'argent acquis : le noyau livre aussitôt. Et ne rendez
 `ignored` que pour ce qui ne vous concerne pas. Une erreur passagère (prestataire injoignable au
 moment de relire le paiement) doit lever : la notification est alors refusée, et le prestataire la

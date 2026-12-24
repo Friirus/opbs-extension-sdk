@@ -20,6 +20,17 @@ n'éteint aucun module existant. C'est délibéré tant que la surface n'est pas
 > module qui déclare `^0.1.0` cesse donc de se charger à partir de cette version — c'est l'effet
 > recherché, il a été écrit contre un contrat qui n'existe plus.
 
+## 0.40.0 — 2026-12-23
+
+Additif, plancher inchangé (`0.16.0`). `CheckoutRequest` gagne `expiresAt` (`Date`, facultatif) :
+l'heure à laquelle une commande cesse de retenir son prix, son code promo et son stock. Un module
+`payment` dont le prestataire sait fermer une page de paiement la lui transmet, dans les limites qu'il
+accepte. Absent pour une facture, qui reste payable. Un module qui l'ignore se charge et encaisse
+comme avant : une commande payée après cette heure est livrée quand même.
+
+`nav` gagne `/cart` dans l'espace client (`area: "account"`) : un lien de plus au rendu de tout thème
+qui boucle sur `nav`.
+
 ## 0.39.0 — 2026-12-22
 
 Additif, plancher inchangé (`0.16.0`). Une facture peut être réduite par un avoir ou réglée en

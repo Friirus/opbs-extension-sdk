@@ -82,6 +82,12 @@ export interface CheckoutRequest {
   };
   returnUrl: string;
   cancelUrl: string;
+  /**
+   * Au-delà, la commande ne retient plus ce que le client a commandé : fermez la page de paiement à
+   * cette date si le prestataire le permet, dans les limites qu'il accepte. Absente d'une facture,
+   * qui reste payable. Un paiement tardif est livré quand même, l'ignorer ne perd donc rien.
+   */
+  expiresAt?: Date;
   /** Réémises telles quelles dans l'événement — le noyau y range ce dont il aura besoin. */
   metadata?: Record<string, string>;
 }
