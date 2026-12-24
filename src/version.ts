@@ -23,7 +23,7 @@
  * jalons franchis, et `public-surface.spec.ts` échoue désormais si la surface change sans que
  * cette ligne suive.
  */
-export const HOST_CONTRACT_VERSION = "0.40.0";
+export const HOST_CONTRACT_VERSION = "0.41.0";
 
 /**
  * Plus ancienne version du contrat encore compatible avec ce noyau.
@@ -50,6 +50,7 @@ export const HOST_CONTRACT_VERSION = "0.40.0";
  * purement additive : un îlot de plus, `powered-by`, qu'un thème n'est pas tenu de placer. La 0.39.0
  * l'est aussi : reste à payer, déjà réglé et avoirs dans les vues de facturation, qu'un gabarit qui
  * ne les lit pas ignore. La 0.40.0 aussi : `CheckoutRequest.expiresAt`, facultatif, qu'un module de
- * paiement peut ignorer.
+ * paiement peut ignorer. La 0.41.0 aussi : un troisième paramètre, facultatif, sur
+ * `describeStoredMethod` et `detachStoredMethod`.
  */
 export const HOST_CONTRACT_COMPATIBLE_SINCE = "0.16.0";

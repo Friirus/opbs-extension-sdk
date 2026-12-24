@@ -53,6 +53,14 @@ son portail. L'enregistrement n'est pas rendu par l'appel mais notifié ensuite 
 `method.stored` (dans `verifyWebhook`), avec `reference` = l'identifiant client transporté à
 l'aller : au retour du client, le prestataire n'a pas toujours fini de valider la carte.
 
+opbs ne garde d'un moyen de paiement que sa référence et son type (carte ou mandat SEPA).
+`describeStoredMethod(ctx, methodRef, customerRef?)` est donc appelé à chaque affichage, avec quatre
+secondes pour répondre : relisez la marque, les derniers chiffres et l'échéance chez le prestataire, et ne
+les rangez pas dans `ctx.storage`. Rendez `null` si le moyen n'existe plus chez lui, levez une erreur s'il
+ne répond pas. `customerRef` est la référence client que votre module avait rendue avec ce moyen. La méthode
+est aussi appelée à la réception d'un paiement ou d'un enregistrement : sur `null`, le moyen n'est pas
+retenu et le client n'aura pas de renouvellement automatique.
+
 Votre module doit rendre `CheckoutRequest.purpose` et `CheckoutRequest.reference` tels quels dans
 `payment.succeeded` : c'est tout ce que le noyau utilise pour retrouver la commande à livrer ou la
 facture à solder. Une commande rendue avec `purpose: "invoice"` est encaissée et jamais livrée.
@@ -333,13 +341,14 @@ confiance, c'est l'installation par dépôt de fichiers — voir « Écrire, vé
 
 Deux choses valent d'être connues avant d'écrire une méthode qui appelle un prestataire.
 
-**Chaque appel du noyau vers votre module est borné à 30 secondes.** Passé ce délai, l'appelant
-reprend la main sur une erreur nommée (`ModuleCallTimeoutError`) et poursuit son travail — votre
-code, lui, continue de tourner : rien ne peut interrompre du code Node déjà parti. Ce que la borne
-garantit, c'est qu'un module lent n'immobilise ni un worker qui enchaîne des renouvellements, ni la
-requête HTTP du client qui paie. `ctx.http` a sa propre borne, plus courte (20 s), mais elle ne
-protège que les appels qui passent par lui : un module qui importe le SDK officiel de son
-prestataire ne dépend que de celle-ci.
+**Chaque appel du noyau vers votre module est borné à 30 secondes** (4 quand un écran attend
+`describeStoredMethod`). Passé ce délai, l'appelant reprend la main sur une erreur nommée
+(`ModuleCallTimeoutError`) et poursuit son travail — votre code, lui, continue de tourner : rien ne peut
+interrompre du code Node déjà parti.
+Ce que la borne garantit, c'est qu'un module lent n'immobilise ni un worker qui enchaîne des
+renouvellements, ni la requête HTTP du client qui paie. `ctx.http` a sa propre borne, plus courte (20 s),
+mais elle ne protège que les appels qui passent par lui : un module qui importe le SDK officiel de
+son prestataire ne dépend que de celle-ci.
 
 **Vos échecs sont comptés.** Chaque appel qui lève — délai dépassé, clé révoquée, prestataire
 injoignable — est retenu une heure et affiché sur votre carte dans Paramètres › Extensions, avec le

@@ -20,6 +20,21 @@ n'éteint aucun module existant. C'est délibéré tant que la surface n'est pas
 > module qui déclare `^0.1.0` cesse donc de se charger à partir de cette version — c'est l'effet
 > recherché, il a été écrit contre un contrat qui n'existe plus.
 
+## 0.41.0 — 2026-12-24
+
+Additif, plancher inchangé (`0.16.0`). `describeStoredMethod` et `detachStoredMethod` reçoivent un
+troisième paramètre facultatif, `customerRef` : la référence du client chez le prestataire, que
+certains exigent pour retrouver un moyen de paiement.
+
+Le noyau ne garde plus la marque, les derniers chiffres ni l'échéance d'un moyen de paiement. Il appelle
+`describeStoredMethod` à chaque affichage et attend quatre secondes. Un module qui répondait depuis
+`ctx.storage` continue de fonctionner, mais doit relire le prestataire : opbs n'héberge aucune
+information de paiement. `null` veut dire « n'existe plus chez le prestataire », une erreur « pas de
+réponse » : le client lit deux messages différents.
+
+`methods[].brand` et `methods[].last4` de la vue `account-payment-methods` sont donc `null` quand le
+prestataire ne répond pas, ou quand le moyen n'existe plus chez lui.
+
 ## 0.40.0 — 2026-12-23
 
 Additif, plancher inchangé (`0.16.0`). `CheckoutRequest` gagne `expiresAt` (`Date`, facultatif) :

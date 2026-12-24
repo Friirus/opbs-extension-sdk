@@ -1250,8 +1250,11 @@ export interface ThemeAccountPaymentMethodsView extends ThemeViewContext {
   view: "account-payment-methods";
   methods: {
     id: string;
+    /** `card` ou `sepa_debit`. */
     type: string;
+    /** `null` hors carte, ou quand le prestataire ne la donne pas (muet, moyen disparu). */
     brand: string | null;
+    /** Derniers chiffres de la carte ou de l'IBAN, `null` quand le prestataire ne les donne pas. */
     last4: string | null;
     isDefault: boolean;
   }[];

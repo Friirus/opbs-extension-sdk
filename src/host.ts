@@ -10,7 +10,7 @@ import type { SupportedLocale } from "./locale";
  *    renommer cette colonne casse son module — et avec vingt modules dans la nature, le schéma ne
  *    bouge plus jamais. C'est exactement ainsi que les tables de WHMCS sont figées depuis quinze
  *    ans. Voir `COMPATIBILITY.md`.
- * 2. Un module de notification n'a aucune raison de pouvoir lire les IBAN ou le fichier clients.
+ * 2. Un module de notification n'a aucune raison de pouvoir lire les factures ou le fichier clients.
  *
  * Ce que le module ne reçoit pas ici, il le reçoit en paramètre d'appel, sous une forme que le
  * noyau contrôle et peut faire évoluer sans rien casser.

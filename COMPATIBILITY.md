@@ -344,6 +344,14 @@ d'îlot invalide est refusé à la saisie côté panel, et n'aurait de toute fa�
 `missingRequiredIslands` n'est pas assoupli — un nom calculé ne prouve pas qu'un îlot obligatoire
 est en place.
 
+### Moyens de paiement relus chez le prestataire (0.41.0)
+
+Additif, plancher inchangé. `describeStoredMethod(ctx, methodRef, customerRef?)` et
+`detachStoredMethod(ctx, methodRef, customerRef?)` reçoivent la référence du client chez le prestataire.
+Un module qui ne déclare que deux paramètres se charge et répond comme avant. Le noyau appelle désormais
+`describeStoredMethod` à chaque affichage au lieu de garder la réponse : relevez `engines.host` à
+`^0.41.0` si votre prestataire exige la référence du client, absente sur un noyau antérieur.
+
 ### Date limite d'une page de paiement (0.40.0)
 
 Additif, plancher inchangé. `CheckoutRequest.expiresAt` (`Date`, facultatif) dit à un module `payment`

@@ -5,9 +5,9 @@ import type { ExtensionDescriptor } from "../manifest";
  * Ce qu'une passerelle sait faire. Déclaré, jamais supposé.
  *
  * L'interface client n'affiche que ce qui est réellement possible : proposer « rembourser » à un
- * module de virement bancaire, qui n'a aucune prise sur le compte du client, produirait un bouton
- * qui échoue. Et le renouvellement automatique ne retient que les passerelles capables de
- * prélever hors session — sans quoi il attendrait indéfiniment un encaissement qui ne viendra pas.
+ * module sans prise sur le compte du client produirait un bouton qui échoue. Et le renouvellement
+ * automatique ne retient que les passerelles capables de prélever hors session — sans quoi il
+ * attendrait indéfiniment un encaissement qui ne viendra pas.
  */
 export interface PaymentCapabilities {
   /** Prélever sans que le client soit devant son écran. Condition du renouvellement automatique. */
@@ -24,8 +24,8 @@ export interface PaymentCapabilities {
    * Distincte de `storedMethods`, qui ne dit que « je sais décrire et détacher ce qu'un règlement
    * a laissé derrière lui ». Sans celle-ci, un client dont la carte expire n'a aucun moyen de la
    * remplacer avant l'échec : il lui faut attendre une facture due pour repasser par un paiement.
-   * Optionnelle parce que toutes les passerelles n'en sont pas capables — un virement bancaire n'a
-   * rien à enregistrer, et une passerelle sans page d'empreinte ne peut rien proposer.
+   * Optionnelle parce que toutes les passerelles n'en sont pas capables : sans page d'empreinte chez
+   * le prestataire, il n'y a rien à proposer.
    */
   methodSetup: boolean;
 }
@@ -61,9 +61,9 @@ export interface CheckoutRequest {
   /**
    * Référence telle qu'un humain la recopie : numéro de facture, numéro de commande.
    *
-   * Distincte de `reference`, qui est un identifiant technique. Un virement bancaire se pointe à
-   * la main sur le libellé saisi par le client — et personne ne recopie correctement un
-   * identifiant de vingt-cinq caractères aléatoires dans le champ « motif » de sa banque. Absente
+   * Distincte de `reference`, qui est un identifiant technique. Un règlement hors ligne (bon de
+   * commande) se rapproche à la main sur ce que le client a recopié, et personne ne recopie
+   * correctement un identifiant de vingt-cinq caractères aléatoires. Absente
    * quand le noyau n'a encore rien numéroté (une commande dont la facture naîtra au paiement) :
    * le module retombe alors sur `reference`.
    */
@@ -96,8 +96,7 @@ export interface CheckoutRequest {
  * Comment le client règle, selon la passerelle.
  *
  * Deux formes irréductibles l'une à l'autre : une redirection vers le prestataire, ou des
- * instructions à afficher. Le virement bancaire n'a pas d'URL et n'encaisse rien tout de suite —
- * forcer une redirection pour tout le monde reviendrait à l'exclure du système.
+ * instructions à afficher. Un bon de commande n'a pas d'URL et n'encaisse rien tout de suite.
  */
 export type CheckoutOutcome =
   | {
@@ -112,11 +111,11 @@ export type CheckoutOutcome =
       kind: "instructions";
       heading: string;
       lines: string[];
-      /** Référence que le client doit rappeler — c'est la clé du rapprochement bancaire. */
+      /** Référence que le client doit rappeler : la clé du rapprochement. */
       gatewayRef: string;
       /**
-       * `true` quand la facture reste due après cette étape. Le virement n'encaisse rien : la
-       * marquer payée à l'affichage des coordonnées livrerait le service avant l'argent.
+       * `true` quand la facture reste due après cette étape. Des instructions n'encaissent rien : la
+       * marquer payée à leur affichage livrerait le service avant l'argent.
        */
       stillDue: true;
     };
@@ -265,6 +264,9 @@ export type GatewayEvent =
 /**
  * Moyen de paiement mémorisé, réduit à ce qui sert à l'affichage.
  *
+ * Le noyau n'en garde que `ref` et `type` : le reste vit chez le prestataire et se relit à chaque
+ * affichage.
+ *
  * `type`, `ibanLast4` et `bankCode` sont optionnels — pour rester additif : les modules déjà
  * compilés contre une version antérieure du contrat, qui ne renseignent que les champs carte,
  * continuent de fonctionner sans modification. `type` absent vaut `"card"`. `ibanLast4`/`bankCode`
@@ -328,10 +330,27 @@ export interface PaymentGatewayDescriptor<
    */
   createMethodSetup?(ctx: HostContext, request: MethodSetupRequest): Promise<MethodSetupOutcome>;
   verifyWebhook?(ctx: HostContext, request: WebhookRequest): Promise<GatewayEvent>;
-  /** Détail d'affichage d'un moyen de paiement mémorisé. `null` s'il n'existe plus. */
-  describeStoredMethod?(ctx: HostContext, methodRef: string): Promise<StoredMethodDetails | null>;
-  /** Détache un moyen de paiement — appelé à l'effacement d'un client (art. 17 RGPD). */
-  detachStoredMethod?(ctx: HostContext, methodRef: string): Promise<void>;
+  /**
+   * Détail d'affichage d'un moyen de paiement mémorisé.
+   *
+   * Appelé chaque fois que le client ou le staff affiche ses moyens de paiement, avec quelques
+   * secondes pour répondre : le noyau ne garde ni marque, ni chiffres, ni échéance, et un module n'a
+   * pas à les ranger dans `ctx.storage` non plus. Relisez-les chez le prestataire. `null` s'il
+   * n'existe plus chez lui, une erreur s'il ne répond pas : le client ne lit pas la même chose.
+   *
+   * `customerRef` : la référence client rendue avec ce moyen (`gatewayCustomerRef`), pour les
+   * prestataires qui rangent un moyen de paiement sous son client. Absente avant 0.41.0.
+   */
+  describeStoredMethod?(
+    ctx: HostContext,
+    methodRef: string,
+    customerRef?: string,
+  ): Promise<StoredMethodDetails | null>;
+  /**
+   * Détache un moyen de paiement, à la demande du client ou à son effacement (art. 17 RGPD). Un
+   * moyen déjà inconnu du prestataire est un succès. `customerRef` : voir `describeStoredMethod`.
+   */
+  detachStoredMethod?(ctx: HostContext, methodRef: string, customerRef?: string): Promise<void>;
   refund?(ctx: HostContext, request: RefundRequest): Promise<{ gatewayRef: string }>;
 }
 
